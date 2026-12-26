@@ -20,12 +20,12 @@ def istek(yontem, yol, **alan):
         sys.exit(f"Instagram isteği reddetti ({e.code}): {e.read().decode(errors='replace')[:600]}")
 
 
-def video_adresi(no):
+def adres(no, uzanti="mp4"):
     if os.environ.get("VIDEO_TABAN"):
-        return f"{os.environ['VIDEO_TABAN']}/{no}.mp4"
+        return f"{os.environ['VIDEO_TABAN']}/{no}.{uzanti}"
     sahip, depo = os.environ["GITHUB_REPOSITORY"].split("/")
-    adaylar = [f"https://{sahip.lower()}.github.io/{depo}/videos/{no}.mp4",
-               f"https://raw.githubusercontent.com/{sahip}/{depo}/{os.environ['GITHUB_SHA']}/videos/{no}.mp4"]
+    adaylar = [f"https://{sahip.lower()}.github.io/{depo}/videos/{no}.{uzanti}",
+               f"https://raw.githubusercontent.com/{sahip}/{depo}/{os.environ['GITHUB_SHA']}/videos/{no}.{uzanti}"]
     for u in adaylar:
         try:
             with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30):
@@ -37,7 +37,8 @@ def video_adresi(no):
 
 def yayinla(no, ben):
     metin = pathlib.Path(f"videos/{no}.txt").read_text(encoding="utf-8").strip()
-    kutu = istek("POST", f"{ben}/media", media_type="REELS", video_url=video_adresi(no), caption=metin, is_ai_generated="true")["id"]
+    ek = {"cover_url": adres(no, "jpg")} if pathlib.Path(f"videos/{no}.jpg").exists() else {}
+    kutu = istek("POST", f"{ben}/media", media_type="REELS", video_url=adres(no), caption=metin, is_ai_generated="true", **ek)["id"]
     for _ in range(10):
         time.sleep(BEKLE)
         durum = istek("GET", kutu, fields="status_code,status")
