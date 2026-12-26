@@ -1,0 +1,29 @@
+name: Reels yayınla
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["onay/*.txt"]
+permissions:
+  contents: write
+concurrency: reels
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Onaylı videoyu yayınla
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 yayinla.py
+      - name: Sonucu kaydet
+        run: |
+          if [ -d yayinlandi ]; then
+            git config user.name "reels-bot"
+            git config user.email "reels-bot@users.noreply.github.com"
+            git add yayinlandi
+            git diff --cached --quiet || { git commit -m "Yayın kaydı"; git pull --rebase; git push; }
+          fi
