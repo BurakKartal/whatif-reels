@@ -37,7 +37,7 @@ def video_adresi(no):
 
 def yayinla(no, ben):
     metin = pathlib.Path(f"videos/{no}.txt").read_text(encoding="utf-8").strip()
-    kutu = istek("POST", f"{ben}/media", media_type="REELS", video_url=video_adresi(no), caption=metin)["id"]
+    kutu = istek("POST", f"{ben}/media", media_type="REELS", video_url=video_adresi(no), caption=metin, is_ai_generated="true")["id"]
     for _ in range(10):
         time.sleep(BEKLE)
         durum = istek("GET", kutu, fields="status_code,status")
