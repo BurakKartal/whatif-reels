@@ -24,14 +24,14 @@ def adres(no, uzanti="mp4"):
     if os.environ.get("VIDEO_TABAN"):
         return f"{os.environ['VIDEO_TABAN']}/{no}.{uzanti}"
     sahip, depo = os.environ["GITHUB_REPOSITORY"].split("/")
-    adaylar = [f"https://{sahip.lower()}.github.io/{depo}/videos/{no}.{uzanti}",
-               f"https://raw.githubusercontent.com/{sahip}/{depo}/{os.environ['GITHUB_SHA']}/videos/{no}.{uzanti}"]
-    for u in adaylar:
+    u = f"https://raw.githubusercontent.com/{sahip}/{depo}/{os.environ['GITHUB_SHA']}/videos/{no}.{uzanti}"
+    for deneme in range(4):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30):
                 return u
-        except urllib.error.URLError:
-            pass
+        except OSError as e:  # zaman aşımı ve bağlantı hataları
+            print("Adres yanıt vermedi, yeniden deneniyor:", e)
+            time.sleep(5 * (deneme + 1))
     sys.exit("Video herkese açık bir adresten okunamadı. Depo herkese açık mı?")
 
 
