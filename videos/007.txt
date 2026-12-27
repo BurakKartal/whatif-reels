@@ -1,0 +1,9 @@
+A stranger's key could open your door. 🔑
+
+One common house lock has 5 pins with just 6 heights each. That leaves 6,306 usable keys, so in a million locks about 158 share yours.
+
+How many keys are on your keyring right now? 👇
+
+(Assumes a standard 5-pin, 6-depth lock, neighboring cuts no more than 4 steps apart, and every key equally common. Many locks use more pins or depths.)
+
+#howitworks #engineering #locks #science #math
