@@ -17,7 +17,7 @@ concurrency: reels
 jobs:
   yayinla:
     env:
-      MOD: ${{ (github.event_name == 'schedule' || contains(github.event.head_commit.modified, 'saat.txt') || contains(github.event.head_commit.added, 'saat.txt')) && 'saat' || 'kontrol' }}
+      MOD: ${{ (github.event_name == 'schedule' || startsWith(github.event.head_commit.message, 'Yayın saati')) && 'saat' || 'kontrol' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
