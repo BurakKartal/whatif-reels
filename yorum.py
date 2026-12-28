@@ -24,6 +24,7 @@ def oku():
     s["yorumlar"] = [{"id": y["id"], "video": no, "ad": y.get("username"), "metin": y.get("text", "")[:600], "zaman": y["timestamp"]} for m, no in gonderiler().items() for y in bekleyen(m)]
     P("hesap.json").write_text(json.dumps(s))
     print("Yanıt bekleyen yorum:", len(s["yorumlar"]))
+    print("Görülebilen toplam yorum:", sum(len(ig.istek("GET", f"{m}/comments", fields="id", limit="50").get("data", [])) for m in gonderiler()))
 
 
 def cevapla():
