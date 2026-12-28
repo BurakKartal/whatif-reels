@@ -18,6 +18,11 @@ jobs:
       - env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python3 istatistik.py
+      - name: Yorumlar
+        continue-on-error: true
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: python3 yorum.py oku
       - name: YouTube
         continue-on-error: true
         env:
