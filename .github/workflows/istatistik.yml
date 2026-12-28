@@ -18,6 +18,13 @@ jobs:
       - env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python3 istatistik.py
+      - name: YouTube
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 yt_istatistik.py
       - name: Şifrele ve kaydet
         run: |
           openssl cms -encrypt -aes256 -binary -outform PEM -in hesap.json -out istatistik.enc istatistik-acik.pem
