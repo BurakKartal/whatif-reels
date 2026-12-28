@@ -106,7 +106,8 @@ def saatli(ben, kontrol):
     bas = acik_saat(simdi())
     if not bas:
         return print("Yayın saati değil.")
-    if any(dt.datetime.strptime(g["timestamp"], "%Y-%m-%dT%H:%M:%S%z") >= bas for g in gonderiler):
+    zamanlar = [g["timestamp"] for g in gonderiler] + [json.loads(k.read_text())["zaman"] for k in pathlib.Path("yayinlandi").glob("*.json")]
+    if any(dt.datetime.strptime(z, "%Y-%m-%dT%H:%M:%S%z") >= bas for z in zamanlar):
         return print("Bu saatin videosu zaten çıkmış.")
     for n in sira:
         eski = ayni_metin(n, gonderiler)

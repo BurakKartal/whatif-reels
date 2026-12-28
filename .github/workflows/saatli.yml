@@ -1,6 +1,7 @@
 name: Saatli yayın
 # Türkiye saatiyle 15.30 ve 20.30. GitHub geç başlatabildiği için her saat birkaç kez denenir,
 # yayinla.py her saatte en fazla bir video paylaşır. sira.txt değişince yalnızca kontrol yapılır.
+# saat.txt değişince (Claude görevi her yayın saatinden biraz önce değiştirir) saatli yayın başlar.
 on:
   schedule:
     - cron: "11,23,41 12 * * *"
@@ -9,21 +10,23 @@ on:
     - cron: "7,37 18 * * *"
   push:
     branches: [main]
-    paths: ["sira.txt"]
+    paths: ["sira.txt", "saat.txt"]
 permissions:
   contents: write
 concurrency: reels
 jobs:
   yayinla:
+    env:
+      MOD: ${{ (github.event_name == 'schedule' || contains(github.event.head_commit.modified, 'saat.txt') || contains(github.event.head_commit.added, 'saat.txt')) && 'saat' || 'kontrol' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 70
     steps:
       - name: Yayın saatini bekle
-        if: github.event_name == 'schedule'
+        if: env.MOD == 'saat'
         run: |
           for S in 12:30 17:30; do
             K=$(( $(date -ud "$S" +%s) - $(date +%s) ))
-            if [ $K -gt 0 ] && [ $K -le 1500 ]; then echo "$K sn bekleniyor"; sleep $((K+5)); fi
+            if [ $K -gt 0 ] && [ $K -le 2400 ]; then echo "$K sn bekleniyor"; sleep $((K+5)); fi
           done
       - uses: actions/checkout@v4
         with:
@@ -31,7 +34,6 @@ jobs:
       - name: Sıradaki videoyu yayınla
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          MOD: ${{ github.event_name == 'schedule' && 'saat' || 'kontrol' }}
         run: python3 yayinla.py
       - name: Sonucu kaydet
         run: |
