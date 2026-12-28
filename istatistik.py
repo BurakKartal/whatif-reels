@@ -17,6 +17,8 @@ def oku(yol, **alan):
 hesap = oku("me/assigned_instagram_accounts", fields="id,username")[0]["data"]
 ben = next(h["id"] for h in hesap if h["username"] == "whatiflooping")
 kilit = json.load(open("yayinlandi/007.json"))["id"]
+v, h = oku("me/permissions")
+print("ALAN izinler", sorted(p["permission"] for p in v["data"] if p.get("status") == "granted") if v and "data" in v else h)
 v, h = oku(kilit, fields="like_count,comments_count")
 print("ALAN", sorted(v) if v else h)
 for m in ["views", "reach", "likes", "comments", "shares", "saved", "reposts", "total_interactions", "ig_reels_avg_watch_time",
