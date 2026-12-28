@@ -1,5 +1,5 @@
 name: YouTube
-# Instagram'ın "Saatli yayın" çalışması bitince başlar. Diğer durumlarda yalnızca kontrol eder.
+# Gerçek bir yayın saatinde "Saatli yayın" bitince yükler. Kontrol çalışmalarının ardından yalnızca kontrol eder.
 on:
   workflow_run:
     workflows: ["Saatli yayın"]
@@ -13,7 +13,7 @@ concurrency: youtube
 jobs:
   yukle:
     env:
-      MOD: ${{ github.event_name == 'workflow_run' && 'saat' || 'kontrol' }}
+      MOD: ${{ github.event_name == 'workflow_run' && (github.event.workflow_run.event == 'schedule' || startsWith(github.event.workflow_run.display_title, 'Yayın saati')) && 'saat' || 'kontrol' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
