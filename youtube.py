@@ -22,7 +22,12 @@ def cagir(r, sure=60):
 def giris():
     v = {"client_id": os.environ["YT_CLIENT_ID"].strip(), "client_secret": os.environ["YT_CLIENT_SECRET"].strip(),
          "refresh_token": os.environ["YT_REFRESH_TOKEN"].strip(), "grant_type": "refresh_token"}
-    return cagir(urllib.request.Request("https://oauth2.googleapis.com/token", urllib.parse.urlencode(v).encode()))[0]["access_token"]
+    t = cagir(urllib.request.Request("https://oauth2.googleapis.com/token", urllib.parse.urlencode(v).encode()))[0]
+    izin = {x.rsplit("/", 1)[-1] for x in t.get("scope", "").split()}
+    if "youtube.upload" not in izin:
+        sys.exit(f"Anahtarda yükleme izni yok: {sorted(izin)}")
+    print("İzinler:", sorted(izin), "| süre:", "sınırlı" if "refresh_token_expires_in" in t else "süresiz")
+    return t["access_token"]
 
 
 def oku(anahtar, yol, **a):
