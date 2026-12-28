@@ -6,14 +6,16 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["youtube.py", "yt_sira.txt"]
+    paths: ["youtube.py", "yt_sira.txt", "yt_uzun.txt"]
 permissions:
   contents: write
 concurrency: youtube
 jobs:
   yukle:
+    env:
+      MOD: ${{ github.event_name == 'workflow_run' && 'saat' || 'kontrol' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,9 +24,16 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          MOD: ${{ github.event_name == 'workflow_run' && 'saat' || 'kontrol' }}
         run: python3 youtube.py
+      - name: Uzun video
+        if: always()
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 youtube.py uzun
       - name: Sonucu kaydet
+        if: always()
         run: |
           [ -d yt_yayinlandi ] || exit 0
           git config user.name "reels-bot"
