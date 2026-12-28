@@ -1,6 +1,7 @@
 """yt_sira.txt'deki sıradaki videoyu YouTube'a Shorts olarak yükler. Her yayın saatinde (15.30 ve 20.30) en fazla bir video.
 Başlık ve açıklama yt/NNN.json'dan gelir, kayıt yt_yayinlandi/NNN.json olur. MOD=saat değilse yalnızca kontrol eder.
 DUR ya da DUR_YT adlı dosya varken yükleme yapmaz. Anahtarlar yalnızca GitHub Secret'lardan okunur, yazdırılmaz."""
+import kontrol
 import datetime as dt, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 KANAL = "UCbSxkdslwrsqQANiCreoaIQ"
 SAATLER = [(12, 30), (17, 30)]  # UTC
@@ -70,6 +71,7 @@ def simdi():
 def main():
     satir = P("yt_sira.txt").read_text().split() if P("yt_sira.txt").exists() else []
     sira = [n for n in dict.fromkeys(satir) if re.fullmatch(r"\d{3}", n) and not P(f"yt_yayinlandi/{n}.json").exists()]
+    sira = kontrol.suz(sira)
     bilgi = {}
     for n in sira:
         bilgi[n] = b = json.loads(P(f"yt/{n}.json").read_text(encoding="utf-8"))
@@ -117,6 +119,9 @@ def uzun():
     sira = [n for n in dict.fromkeys(satir) if re.fullmatch(r"L\d{2}", n) and not P(f"yt_yayinlandi/{n}.json").exists()]
     if not sira:
         return print("Uzun video sırası boş.")
+    sira = kontrol.suz(sira)
+    if not sira:
+        return
     n = sira[0]
     b = json.loads(P(f"uzun/{n}.json").read_text(encoding="utf-8"))
     if not P(f"uzun/{n}.mp4").exists() or not 0 < len(b["title"]) <= 100 or len(b["description"].encode()) > 5000 or re.search("[<>]", b["title"] + b["description"]):

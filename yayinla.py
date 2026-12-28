@@ -3,6 +3,7 @@ Onay: onay/001.txt dosyası varsa videos/001.mp4 yayınlanır, sonuç yayinlandi
 Saatli yayın: MOD=saat iken sira.txt'deki sıradaki video 15.30 ve 20.30'da (Türkiye) çıkar. MOD=kontrol hiçbir şey yayınlamaz.
 Durdurma: depoda DUR adlı bir dosya varken saatli yayın yapılmaz.
 Anahtar yalnızca IG_TOKEN ortam değişkeninden (GitHub Secret) okunur, hiçbir yere yazılmaz."""
+import kontrol as kontrol_kilidi
 import datetime as dt, json, os, re, subprocess, sys, time, pathlib, urllib.error, urllib.parse, urllib.request
 
 API = os.environ.get("IG_API", "https://graph.facebook.com/v27.0")
@@ -95,6 +96,7 @@ def saatli(ben, kontrol):
         eksik = [u for u in ("mp4", "txt", "jpg") if not pathlib.Path(f"videos/{n}.{u}").exists()]
         if eksik:
             sys.exit(f"{n} için dosya eksik: {eksik}")
+    gecen = kontrol_kilidi.suz(sira)
     if kontrol:
         for n in sira:
             adres(n), adres(n, "jpg")
@@ -109,7 +111,7 @@ def saatli(ben, kontrol):
     zamanlar = [g["timestamp"] for g in gonderiler] + [json.loads(k.read_text())["zaman"] for k in pathlib.Path("yayinlandi").glob("*.json")]
     if any(dt.datetime.strptime(z, "%Y-%m-%dT%H:%M:%S%z") >= bas for z in zamanlar):
         return print("Bu saatin videosu zaten çıkmış.")
-    for n in sira:
+    for n in gecen:
         eski = ayni_metin(n, gonderiler)
         if eski:  # yayınlanmış ama kaydı yazılamamış
             pathlib.Path(f"yayinlandi/{n}.json").write_text(json.dumps({"id": eski["id"], "zaman": eski["timestamp"]}))
