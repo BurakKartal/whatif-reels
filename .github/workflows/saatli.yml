@@ -1,0 +1,41 @@
+name: Saatli yayın
+# Türkiye saatiyle 15.30 ve 20.30. GitHub geç başlatabildiği için her saat birkaç kez denenir,
+# yayinla.py her saatte en fazla bir video paylaşır. sira.txt değişince yalnızca kontrol yapılır.
+on:
+  schedule:
+    - cron: "11,23,41 12 * * *"
+    - cron: "7,37 13 * * *"
+    - cron: "11,23,41 17 * * *"
+    - cron: "7,37 18 * * *"
+  push:
+    branches: [main]
+    paths: ["sira.txt"]
+permissions:
+  contents: write
+concurrency: reels
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Yayın saatini bekle
+        if: github.event_name == 'schedule'
+        run: |
+          for S in 12:30 17:30; do
+            K=$(( $(date -ud "$S" +%s) - $(date +%s) ))
+            if [ $K -gt 0 ] && [ $K -le 1500 ]; then echo "$K sn bekleniyor"; sleep $((K+5)); fi
+          done
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Sıradaki videoyu yayınla
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          MOD: ${{ github.event_name == 'schedule' && 'saat' || 'kontrol' }}
+        run: python3 yayinla.py
+      - name: Sonucu kaydet
+        run: |
+          git config user.name "reels-bot"
+          git config user.email "reels-bot@users.noreply.github.com"
+          git add yayinlandi
+          git diff --cached --quiet || { git commit -m "Yayın kaydı"; git pull --rebase; git push; }

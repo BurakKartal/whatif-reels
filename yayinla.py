@@ -1,10 +1,14 @@
 """Onaylanan videoları Instagram'da Reels olarak yayınlar.
 Onay: onay/001.txt dosyası varsa videos/001.mp4 yayınlanır, sonuç yayinlandi/001.json olur.
+Saatli yayın: MOD=saat iken sira.txt'deki sıradaki video 15.30 ve 20.30'da (Türkiye) çıkar. MOD=kontrol hiçbir şey yayınlamaz.
+Durdurma: depoda DUR adlı bir dosya varken saatli yayın yapılmaz.
 Anahtar yalnızca IG_TOKEN ortam değişkeninden (GitHub Secret) okunur, hiçbir yere yazılmaz."""
-import json, os, re, sys, time, pathlib, urllib.error, urllib.parse, urllib.request
+import datetime as dt, json, os, re, subprocess, sys, time, pathlib, urllib.error, urllib.parse, urllib.request
 
 API = os.environ.get("IG_API", "https://graph.facebook.com/v27.0")
 HESAP = os.environ.get("IG_HESAP", "whatiflooping")
+SAATLER = [(12, 30), (17, 30)]  # UTC; Türkiye saatiyle 15.30 ve 20.30
+PENCERE = dt.timedelta(hours=3)
 BEKLE = float(os.environ.get("IG_BEKLE", "60"))
 
 
@@ -20,11 +24,15 @@ def istek(yontem, yol, **alan):
         sys.exit(f"Instagram isteği reddetti ({e.code}): {e.read().decode(errors='replace')[:600]}")
 
 
+def surum():
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+
+
 def adres(no, uzanti="mp4"):
     if os.environ.get("VIDEO_TABAN"):
         return f"{os.environ['VIDEO_TABAN']}/{no}.{uzanti}"
     sahip, depo = os.environ["GITHUB_REPOSITORY"].split("/")
-    u = f"https://raw.githubusercontent.com/{sahip}/{depo}/{os.environ['GITHUB_SHA']}/videos/{no}.{uzanti}"
+    u = f"https://raw.githubusercontent.com/{sahip}/{depo}/{surum()}/videos/{no}.{uzanti}"
     for deneme in range(4):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30):
@@ -54,6 +62,61 @@ def yayinla(no, ben):
     print(f"Yayınlandı: {no}")
 
 
+def simdi():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def acik_saat(an):
+    """Şu an içinde bulunulan yayın aralığının başlangıcı, yoksa None."""
+    for s, d in reversed(SAATLER):
+        bas = an.replace(hour=s, minute=d, second=0, microsecond=0)
+        if bas <= an < bas + PENCERE:
+            return bas
+
+
+def siradakiler():
+    satirlar = pathlib.Path("sira.txt").read_text(encoding="utf-8").split() if pathlib.Path("sira.txt").exists() else []
+    return [n for n in dict.fromkeys(satirlar) if re.fullmatch(r"\d{3}", n) and not pathlib.Path(f"yayinlandi/{n}.json").exists()]
+
+
+def son_gonderiler(ben):
+    return istek("GET", f"{ben}/media", fields="id,caption,timestamp", limit="30").get("data", [])
+
+
+def ayni_metin(no, gonderiler):
+    metin = pathlib.Path(f"videos/{no}.txt").read_text(encoding="utf-8").split()
+    return next((g for g in gonderiler if (g.get("caption") or "").split() == metin), None)
+
+
+def saatli(ben, kontrol):
+    sira, gonderiler = siradakiler(), son_gonderiler(ben)
+    print("Sırada:", sira or "boş", "| Instagram'da görülen gönderi:", len(gonderiler))
+    for n in sira:
+        eksik = [u for u in ("mp4", "txt", "jpg") if not pathlib.Path(f"videos/{n}.{u}").exists()]
+        if eksik:
+            sys.exit(f"{n} için dosya eksik: {eksik}")
+    if kontrol:
+        for n in sira:
+            adres(n), adres(n, "jpg")
+            print(n, "hazır", "(aynı metin zaten paylaşılmış)" if ayni_metin(n, gonderiler) else "")
+        print("Kontrol bitti, hiçbir şey yayınlanmadı.")
+        return
+    if pathlib.Path("DUR").exists():
+        return print("DUR dosyası var, yayın yapılmadı.")
+    bas = acik_saat(simdi())
+    if not bas:
+        return print("Yayın saati değil.")
+    if any(dt.datetime.strptime(g["timestamp"], "%Y-%m-%dT%H:%M:%S%z") >= bas for g in gonderiler):
+        return print("Bu saatin videosu zaten çıkmış.")
+    for n in sira:
+        eski = ayni_metin(n, gonderiler)
+        if eski:  # yayınlanmış ama kaydı yazılamamış
+            pathlib.Path(f"yayinlandi/{n}.json").write_text(json.dumps({"id": eski["id"], "zaman": eski["timestamp"]}))
+            continue
+        return yayinla(n, ben)
+    print("Sırada video yok.")
+
+
 def main():
     if not os.environ.get("IG_TOKEN", "").strip():
         sys.exit("IG_TOKEN gizli değeri eklenmemiş.")
@@ -62,6 +125,9 @@ def main():
     if not ben:
         sys.exit(f"Anahtar {HESAP} hesabını kapsamıyor. Kapsadıkları: {[h.get('username') for h in hesaplar]}")
     print("Bağlantı çalışıyor:", ben["username"])
+    mod = os.environ.get("MOD", "")
+    if mod:
+        return saatli(ben["id"], kontrol=mod != "saat")
     sira = [p.stem for p in sorted(pathlib.Path("onay").glob("*.txt"))
             if re.fullmatch(r"\d{3}", p.stem) and not pathlib.Path(f"yayinlandi/{p.stem}.json").exists()]
     if not sira:
