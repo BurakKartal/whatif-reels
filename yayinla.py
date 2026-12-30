@@ -33,7 +33,10 @@ def adres(no, uzanti="mp4"):
     if os.environ.get("VIDEO_TABAN"):
         return f"{os.environ['VIDEO_TABAN']}/{no}.{uzanti}"
     sahip, depo = os.environ["GITHUB_REPOSITORY"].split("/")
-    u = f"https://raw.githubusercontent.com/{sahip}/{depo}/{surum()}/videos/{no}.{uzanti}"
+    if subprocess.run(["git", "ls-files", "--error-unmatch", f"videos/{no}.{uzanti}"], capture_output=True).returncode == 0:
+        u = f"https://raw.githubusercontent.com/{sahip}/{depo}/{surum()}/videos/{no}.{uzanti}"
+    else:  # yeni videolar depoda değil, "bekleyen" sürümünde
+        u = f"https://github.com/{sahip}/{depo}/releases/download/bekleyen/{no}.{uzanti}"
     for deneme in range(4):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30):
@@ -94,8 +97,11 @@ def saatli(ben, kontrol):
     print("Sırada:", sira or "boş", "| Instagram'da görülen gönderi:", len(gonderiler))
     for n in sira:
         eksik = [u for u in ("mp4", "txt", "jpg") if not pathlib.Path(f"videos/{n}.{u}").exists()]
-        if eksik:
+        if eksik and kontrol:
             sys.exit(f"{n} için dosya eksik: {eksik}")
+        if eksik:  # biri eksikse diğerleri yine yayınlansın
+            print(f"{n} atlanıyor, dosya eksik: {eksik}")
+            sira = [x for x in sira if x != n]
     gecen = kontrol_kilidi.suz(sira)
     if kontrol:
         for n in sira:

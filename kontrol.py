@@ -14,6 +14,9 @@ def ozet(no):
 
 def gecti(no):
     d = P(f"kontrol/{no}.json")
+    k = "uzun" if no.startswith("L") else "videos"
+    if not P(f"{k}/{no}.mp4").exists():
+        return False
     return d.exists() and json.loads(d.read_text(encoding="utf-8")).get("ozet") == ozet(no)
 
 

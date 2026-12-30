@@ -1,0 +1,19 @@
+name: Bekleme yeri
+# gelen/NNN dalındaki videoyu "bekleyen" sürümüne koyar, sonra geçici dalı siler. Hiçbir şey yayınlamaz.
+on:
+  push:
+    branches: ["gelen/**"]
+permissions:
+  contents: write
+concurrency: gelen
+jobs:
+  tasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 bekleyen.py tasi
+          git push origin --delete "$GITHUB_REF_NAME"
