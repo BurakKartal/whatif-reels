@@ -1,8 +1,10 @@
 name: Saatli yayın
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Yayın saati (nöbetçi)' || '' }}
 # Türkiye saatiyle 15.30 ve 20.30. GitHub geç başlatabildiği için her saat birkaç kez denenir,
 # yayinla.py her saatte en fazla bir video paylaşır. sira.txt değişince yalnızca kontrol yapılır.
 # saat.txt değişince (Claude görevi her yayın saatinden biraz önce değiştirir) saatli yayın başlar.
 on:
+  workflow_dispatch: # nobet.py başlatır
   schedule:
     - cron: "11,23,41 12 * * *"
     - cron: "7,37 13 * * *"
@@ -17,7 +19,7 @@ concurrency: reels
 jobs:
   yayinla:
     env:
-      MOD: ${{ (github.event_name == 'schedule' || startsWith(github.event.head_commit.message, 'Yayın saati')) && 'saat' || 'kontrol' }}
+      MOD: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Yayın saati')) && 'saat' || 'kontrol' }}
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
