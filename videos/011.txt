@@ -1,0 +1,11 @@
+Tile 1 and tile 2 are the same gray. Your eyes will not believe it. 🐈
+
+Which tile looks darker to you: 1 or 2? 👇
+
+Ask a friend before you show them the answer.
+
+(On screen, both tiles are RGB 138, 138, 138. In our 3D scene, tile 2 is painted white and sits in the cat's shadow, while tile 1 is painted dark and sits in the sun. The brain corrects for shade and compares each tile with its neighbors. In the second part, a blue-green filter turns the red apples gray, apart from small blue-green highlights. Many people still see some red. How strong it looks varies from person to person and from screen to screen.)
+
+Coming up: some smoke alarms have a tiny radioactive speck inside. We're going in to see what it does, so follow to catch it.
+
+#opticalillusion #brain #science #cat #mindblown
