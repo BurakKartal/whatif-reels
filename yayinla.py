@@ -39,7 +39,9 @@ def adres(no, uzanti="mp4"):
         u = f"https://github.com/{sahip}/{depo}/releases/download/bekleyen/{no}.{uzanti}"
     for deneme in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, method="HEAD"), timeout=30):
+            # Releases adresi yalnızca GET kabul eder; bir bayt okumak yeter
+            with urllib.request.urlopen(u, timeout=30) as c:
+                c.read(1)
                 return u
         except OSError as e:  # zaman aşımı ve bağlantı hataları
             print("Adres yanıt vermedi, yeniden deneniyor:", e)
