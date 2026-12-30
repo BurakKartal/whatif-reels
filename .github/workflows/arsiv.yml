@@ -1,0 +1,33 @@
+name: Drive arşivi
+# YouTube adımı bitince ya da arsiv-iste.txt değişince yayınlanmış videoları Drive'a kopyalar.
+on:
+  workflow_run:
+    workflows: ["YouTube"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["drive.py", "arsiv-iste.txt"]
+permissions:
+  contents: write
+concurrency: arsiv
+jobs:
+  kopyala:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          DRIVE_REFRESH_TOKEN: ${{ secrets.DRIVE_REFRESH_TOKEN }}
+        run: python3 drive.py
+      - name: Sonucu kaydet
+        if: always()
+        run: |
+          [ -d arsiv ] || exit 0
+          git config user.name "reels-bot"
+          git config user.email "reels-bot@users.noreply.github.com"
+          git add arsiv
+          git diff --cached --quiet || { git commit -m "Arşiv kaydı"; git pull --rebase; git push; }

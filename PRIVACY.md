@@ -1,10 +1,12 @@
 # Privacy policy: reels-studio
 
-Last updated: 28 December 2026
+Last updated: 30 December 2026
 
 reels-studio is a personal tool with one user: the owner of the What If Looping YouTube channel and Instagram account.
 
 **What it accesses.** With the owner's permission, it uses YouTube API Services to upload videos to the owner's channel and to read that channel's own information and video statistics.
+
+**Google Drive.** With the owner's permission, it copies the owner's own published videos to a folder it creates in the owner's Google Drive. It uses the drive.file scope only, so it can see just the files it created there.
 
 **What it does not do.** It does not collect, buy, sell or share data about viewers or any other people, and it does not offer sign-in to the public.
 
