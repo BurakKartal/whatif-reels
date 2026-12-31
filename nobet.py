@@ -42,9 +42,10 @@ def cikti(bas):
     return any(zaman(json.loads(k.read_text())["zaman"]) >= bas for k in P("yayinlandi").glob("*.json"))
 
 
-def isaret():
-    """Claude görevinin son başlama işareti (saat.txt'nin son değişikliği)."""
-    return zaman(api("GET", "commits?path=saat.txt&per_page=1")[0]["commit"]["committer"]["date"])
+def isaret(dosya="saat.txt"):
+    """Bir Claude görevinin son işareti (dosyanın son değişikliği)."""
+    k = api("GET", f"commits?path={dosya}&per_page=1")
+    return zaman(k[0]["commit"]["committer"]["date"]) if k else None
 
 
 def kayit(baslik, sorun, metin, duzeldi):
@@ -88,11 +89,33 @@ def saat_isi(bas):
           "Yayın yeniden çalışıyor.")
 
 
+def rapor_isi():
+    """Günlük rapor 21.52'de (18.52 UTC) gider ve gidince rapor.txt'yi değiştirir. 22.50'ye kadar değişmediyse haber ver."""
+    an = simdi()
+    son = an.replace(hour=19, minute=50, second=0, microsecond=0)
+    if an < son:
+        son -= D(days=1)
+    r = isaret("rapor.txt")
+    if r is None:
+        return
+    gitmedi = r < son - D(hours=2)
+    if gitmedi and isaret() < an - D(hours=20):
+        return  # Claude'un hiçbir görevi çalışmıyor; onun haberi ayrıca gidiyor
+    kayit("Günlük rapor e-postası gitmedi", gitmedi,
+          "Bu akşamki günlük rapor gönderilemedi. En olası neden Gmail bağlantısının düşmesi: claude.ai'de Ayarlar > Bağlayıcılar > Gmail "
+          "bölümünden yeniden bağlayın, sonra Claude sohbetine \"bağladım\" yazın. Yayınlar bundan etkilenmez.",
+          "Günlük rapor yeniden gönderiliyor.")
+
+
 def main():
     gecen = simdi() - zaman(api("GET", f"actions/runs/{os.environ['GITHUB_RUN_ID']}")["created_at"])
     if gecen < D(minutes=50):  # zamanlayıcı yoksa sonsuz döngüye girmesin
         return print("'bekle' ortamının 60 dakikalık zamanlayıcısı kurulmamış. Nöbet başlamadı.")
     try:
+        try:
+            rapor_isi()
+        except Exception as e:  # rapor denetimi yayını asla engellemesin
+            print("Rapor denetlenemedi:", e)
         an = simdi()
         for g in (0, 1):
             for s, d in SAATLER:
