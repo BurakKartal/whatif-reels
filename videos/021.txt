@@ -4,7 +4,7 @@ Do you pull your belt to test it? Yes or no 👇
 
 Send this to the friend who always pulls it twice.
 
-(This shows a common reel with two sensors: one reacts to a fast pull on the belt, the other to the car. Designs vary: some cars use a pendulum instead of a ball, and some belts do not react to a pull. Under the US standard the reel must lock before 25 mm of belt comes out at 0.7 g. The small charge is the pretensioner, which works in about 10 to 15 milliseconds, and the bar that twists is the load limiter. Not every seat has them. The mechanism is simplified, slowed down and drawn bigger than life.)
+(This shows a common reel with two sensors: one reacts to a fast pull on the belt, the other to the car. Designs vary: some cars use a pendulum instead of a ball, and some belts do not react to a pull. Under the US standard the reel must lock before 25 mm of belt comes out at 0.7 g. The small charge is the pretensioner, which works in about 10 to 15 milliseconds. It takes up loose belt, it is not strong enough to pull you back into the seat, so wear your belt snug. The bar that twists is the load limiter. Not every seat has them. The mechanism is simplified, slowed down and drawn bigger than life.)
 
 Part 7 looks up: some smoke alarms hold a tiny radioactive speck. Follow to see what it does there.
 
