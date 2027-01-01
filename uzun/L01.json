@@ -1,0 +1,18 @@
+{
+ "title": "Cut Every Rope and the Elevator Still Stops. Here's Why",
+ "description": "Thirty floors up, every rope snaps. The elevator drops about your own height, and stops. This is every layer that makes it stop, and why a runaway elevator usually falls up, not down.\n\n00:00 Every rope just snapped\n00:23 Six ropes, one job\n01:06 The wheel and the other weight\n01:51 The man who cut his own rope\n02:33 Something that watches the speed\n03:11 The jaws under your feet\n03:58 Falling up\n04:51 What actually goes wrong: the doors\n05:34 The pit, and the jump myth\n06:07 What is really holding you up\n\nWhat we assumed\nOne example office elevator: 500 ft/min (2.5 m/s), empty car 1,500 kg, load 1,000 kg, counterweight 2,000 kg, six ropes, floors 3.5 m apart. The masses are our own assumption.\nThe drop of 1 to 2.2 m is free fall until the speed governor trips (about 0.5 m) plus the stopping distance allowed by the code (about 0.5 to 1.7 m). The moment the jaws need to act is left out. The opening is shown in slow motion.\n\"Falling up\" ignores friction, the motor's inertia and the weight of the ropes.\nCodes quoted are California's Title 8 and ASME A17.1. Designs differ between countries and machines, and the mechanisms are simplified.\nIf you are ever stuck: stay inside, call for help and wait.\n\nMain sources\nCalifornia Code of Regulations, Title 8, sections 3021, 3031, 3035, 3036, 3040, 3042 (dir.ca.gov)\nASME A17.1-2004, Safety Code for Elevators and Escalators\nElevator World: ropes and traction, history of the safety gear, elevators that fall upward, Lee Gray on Otis in 1854, G. Liang on elevator accidents\nT. Barkand, MSHA: emergency braking for ascending elevators\nNew York Tribune, 30 May 1854\nTexas Department of Licensing and Regulation: what to do in a stuck elevator\n\nAnimated in 3D with AI tools.\n\n#elevator #engineering #howthingswork",
+ "tags": [
+  "elevator",
+  "how elevators work",
+  "elevator safety",
+  "engineering explained",
+  "3d animation",
+  "how things work",
+  "elevator brake",
+  "Otis",
+  "falling elevator",
+  "counterweight",
+  "speed governor",
+  "safety gear"
+ ]
+}
