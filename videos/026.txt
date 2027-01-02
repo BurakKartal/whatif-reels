@@ -1,0 +1,11 @@
+There's a computer in your wallet with no battery. It only wakes up when you pay. 💳
+
+Do you tap one card, or the whole wallet? 👇
+
+Send this to the friend who taps the whole wallet.
+
+(This shows a common plastic contactless card. The chip gets its power from the reader's magnetic field, at 13.56 MHz, from a few centimeters away. In the bank cards opened for a 2015 study, the antenna had 4 loops. Visa says the reader gets the card details in less than half a second. The full payment can take longer. We compared working memory: one family of chips made for payment cards has 10 KB. The Apollo guidance computer had 2,048 words, about 4 KB. Other card chips have more or less. The code is a cryptogram, new for every payment, and the card's secret key is never sent. With two cards together, some readers ask you to pick one, or read none. Transport for London warns that the wrong card may be charged. The face, the chip city and the glowing lines are for fun, the real field is invisible, and parts are drawn bigger than life.)
+
+Part 11: headphones that make silence by adding more sound. Follow so you don't miss it.
+
+#howitworks #contactless #engineering #technology #science
