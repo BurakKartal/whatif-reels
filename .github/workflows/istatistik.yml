@@ -30,6 +30,13 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python3 yt_istatistik.py
+      - name: YouTube yorumları
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_YORUM_TOKEN: ${{ secrets.YT_YORUM_TOKEN }}
+        run: python3 yt_yorum.py oku
       - name: Şifrele ve kaydet
         run: |
           openssl cms -encrypt -aes256 -binary -outform PEM -in hesap.json -out istatistik.enc istatistik-acik.pem

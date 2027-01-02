@@ -2,7 +2,7 @@ name: Yorum yanıtı
 on:
   push:
     branches: [main]
-    paths: ["cevap/**"]
+    paths: ["cevap/**", "yt_cevap/**"]
 permissions:
   contents: write
 concurrency: yorum
@@ -17,11 +17,18 @@ jobs:
       - env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python3 yorum.py cevapla
+      - name: YouTube
+        if: ${{ !cancelled() }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_YORUM_TOKEN: ${{ secrets.YT_YORUM_TOKEN }}
+        run: python3 yt_yorum.py cevapla
       - name: Kaydet
         if: always()
         run: |
-          [ -d cevaplandi ] || exit 0
+          mkdir -p cevaplandi yt_cevaplandi
           git config user.name "reels-bot"
           git config user.email "reels-bot@users.noreply.github.com"
-          git add cevaplandi
+          git add cevaplandi yt_cevaplandi
           git diff --cached --quiet || { git commit -m "Yorum yanıt kaydı"; git pull --rebase; git push; }

@@ -35,7 +35,10 @@ def cevapla():
         return print("Durdurma dosyası var, yanıt gönderilmedi.")
     acik = {y["id"] for m in gonderiler() for y in bekleyen(m)}
     P("cevaplandi").mkdir(exist_ok=True)
-    for f in is_var[:EN_COK]:
+    kalan = EN_COK  # atlananlar sayılmaz, yoksa eski atlananlar yenileri engeller
+    for f in is_var:
+        if not kalan:
+            break
         metin = f.read_text(encoding="utf-8").strip()
         if not f.stem.isdigit() or f.stem not in acik:
             print("Atlandı: yorum bizim gönderilerimizde değil ya da zaten yanıtlanmış.")
@@ -46,6 +49,7 @@ def cevapla():
         y = ig.istek("POST", f"{f.stem}/replies", message=metin)
         P(f"cevaplandi/{f.stem}.json").write_text(json.dumps({"yanit": y.get("id")}))
         print("Yanıt gönderildi.")
+        kalan -= 1
 
 
 if __name__ == "__main__":
